@@ -238,6 +238,8 @@ function Minimap:update()
     local any_created = false
     for _, layer in ipairs(self.def.layers(player, self.def.scanner, map_id)) do
         local prefix, active = self:prefix(layer.name), self.active[layer.name] or {}
+        -- Prims draw in creation order, so a later layer remakes its dots after an earlier one adds any.
+        if any_created then active = map_utils.clear_pool(prefix, active) end
         local update = layer.kind == 'scan' and map_utils.update_ws_pool
             or layer.kind == 'live' and map_utils.update_live_pool
             or map_utils.update_point_pool
@@ -245,7 +247,6 @@ function Minimap:update()
         self.active[layer.name], created = update(prefix, layer, layer.items, active, view)
         any_created = any_created or created
     end
-    -- Prims draw in creation order, so remake the player dot after any new ones to keep it on top.
     if any_created then
         windower.prim.delete(self.player_prim)
         map_utils.make_dot(self.player_prim, PLAYER_COLOR, PLAYER_SIZE)
