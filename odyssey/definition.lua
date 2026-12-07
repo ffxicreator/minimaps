@@ -6,6 +6,8 @@ local ODYSSEY_ZONES     = { [298] = true, [279] = true }
 
 -- Colors {alpha, red, green, blue}
 local ENEMY_COLOR       = { 255, 220, 50, 50 }   -- red
+local AGON_COLOR        = { 255, 200, 150, 255 } -- light purple
+local HALO_COLOR        = { 255, 150, 40, 220 }  -- purple
 local CHEST_COLOR       = { 255, 240, 200, 40 }  -- gold
 local PARTY_COLOR       = { 255, 50, 90, 160 }   -- blue
 local CONFLUX_COLOR     = { 255, 90, 20, 140 }   -- dark purple, the exit (an Otherworldly Conflux) included
@@ -263,6 +265,8 @@ local function classify(name)
         if lowered:find(fixture, 1, true) then return nil end
     end
     if party_names()[lowered] then return nil end
+    if lowered == 'agon halo' then return 'halos' end
+    if lowered:sub(1, 5) == 'agon ' then return 'agon' end
     return 'enemies'
 end
 
@@ -294,6 +298,8 @@ return {
             { name = 'translocator', kind = 'points', color = TRANSLOCATOR_COLOR, size = 5, items = TRANSLOCATORS[map_id] or {} },
             { name = 'exit',         kind = 'points', color = CONFLUX_COLOR,      size = 5, items = EXITS[map_id] or {} },
             { name = 'enemy',        kind = 'scan',   color = ENEMY_COLOR,        size = 3, items = scan:get('enemies') },
+            { name = 'agon',         kind = 'scan',   color = AGON_COLOR,         size = 3, items = scan:get('agon') },
+            { name = 'halo',         kind = 'scan',   color = HALO_COLOR,         size = 4, items = scan:get('halos') },
             { name = 'chest',        kind = 'live',   color = CHEST_COLOR,        size = 4, items = chests_in_memory() },
             { name = 'party',        kind = 'live',   color = PARTY_COLOR,        size = 3, items = map_utils.get_party_members() },
         }
