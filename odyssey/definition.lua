@@ -265,20 +265,34 @@ local function classify(name)
         if lowered:find(fixture, 1, true) then return nil end
     end
     if party_names()[lowered] then return nil end
-    if lowered == 'agon halo' then return 'halos' end
-    if lowered:sub(1, 5) == 'agon ' then return 'agon' end
+    -- Widescan names come without spaces: "AgonHalo", "AgonErrant".
+    local squashed = lowered:gsub('%s+', '')
+    if squashed == 'agonhalo' then return 'halos' end
+    if squashed:sub(1, 4) == 'agon' then return 'agon' end
     return 'enemies'
 end
 
----Chests are NPCs, which widescan doesn't report - read the ones in memory range instead. Opened ones
----stop being targetable, so they drop off.
+---Targetable mobs in memory range with this exact name.
+---@param name string
 ---@return table[]
-local function chests_in_memory()
-    local chests = {}
+local function mobs_in_memory(name)
+    local mobs = {}
     for _, mob in pairs(windower.ffxi.get_mob_array()) do
-        if mob.valid_target and mob.name == 'Chest' then table.insert(chests, mob) end
+        if mob.valid_target and mob.name == name then table.insert(mobs, mob) end
     end
-    return chests
+    return mobs
+end
+
+---Widescan halos plus the ones in memory range, one entry per mob index.
+---@param scan Widescan
+---@return table<number, table>
+local function agon_halos(scan)
+    local halos = {}
+    for index, result in pairs(scan:get('halos')) do halos[index] = result end
+    for _, mob in ipairs(mobs_in_memory('Agon Halo')) do
+        halos[mob.index] = halos[mob.index] or { index = mob.index, x = mob.x, y = mob.y }
+    end
+    return halos
 end
 
 ---@type MinimapDefinition
@@ -299,8 +313,8 @@ return {
             { name = 'exit',         kind = 'points', color = CONFLUX_COLOR,      size = 5, items = EXITS[map_id] or {} },
             { name = 'enemy',        kind = 'scan',   color = ENEMY_COLOR,        size = 3, items = scan:get('enemies') },
             { name = 'agon',         kind = 'scan',   color = AGON_COLOR,         size = 3, items = scan:get('agon') },
-            { name = 'halo',         kind = 'scan',   color = HALO_COLOR,         size = 4, items = scan:get('halos') },
-            { name = 'chest',        kind = 'live',   color = CHEST_COLOR,        size = 4, items = chests_in_memory() },
+            { name = 'halo',         kind = 'scan',   color = HALO_COLOR,         size = 4, items = agon_halos(scan) },
+            { name = 'chest',        kind = 'live',   color = CHEST_COLOR,        size = 4, items = mobs_in_memory('Chest') },
             { name = 'party',        kind = 'live',   color = PARTY_COLOR,        size = 3, items = map_utils.get_party_members() },
         }
     end,
