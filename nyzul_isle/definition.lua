@@ -304,7 +304,7 @@ return {
     base_size   = 350,
     areas       = AREAS,
     maps        = MAPS,
-    scanner     = Widescan.new('Nyzul', classify, 5),
+    scanner     = Widescan.new('Nyzul', classify, 7),
     layers      = function(player, scan)
         return {
             { name = 'lamp',              kind = 'scan', color = LAMP_COLOR,         size = 4, items = scan:get('lamps') },

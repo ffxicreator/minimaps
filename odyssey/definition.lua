@@ -305,7 +305,7 @@ return {
     base_size   = 350,
     areas       = AREAS,
     maps        = MAPS,
-    scanner     = Widescan.new('Odyssey', classify, 5),
+    scanner     = Widescan.new('Odyssey', classify, 7),
     layers      = function(player, scan, map_id)
         return {
             { name = 'conflux',      kind = 'points', color = CONFLUX_COLOR,      size = 5, items = CONFLUXES[map_id] or {} },
